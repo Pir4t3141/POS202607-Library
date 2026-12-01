@@ -3,11 +3,11 @@ from fastapi.exceptions import RequestValidationError
 import uvicorn
 from starlette import status
 from starlette.responses import JSONResponse
-
+from routers import books
 app = FastAPI(title="LibraryAPI", description="API for Library", version="1.0.0")
 
 # Router aus den Modulen einbinden
-# app.include_router(name.router)
+app.include_router(books.router)
 
 @app.get("/")
 def root():
