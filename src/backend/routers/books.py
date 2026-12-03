@@ -34,9 +34,6 @@ class BookResponse(BookCreate):
 
 @cbv(router)
 class ItemAPI(BaseAPI):
-
-    # TODO: Change to DB
-
     @router.get("/", response_model=list[BookResponse])
     def get_books(self, q:str | None = None, isbn:str | None = None, title:str | None = None, author:str | None = None, ):
         books = [BookResponse.model_validate(book, by_alias=True) for book in json_helper.get_all_books()]
