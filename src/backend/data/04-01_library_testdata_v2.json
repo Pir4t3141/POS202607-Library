@@ -31,7 +31,7 @@
             "id": 3,
             "isbn": "9783257221608",
             "title": "Der Besuch der alten Dame",
-            "author": "Friedrich D\u00c3\u00bcrrenmatt",
+            "author": "Friedrich Dürrenmatt",
             "publisher": "Diogenes",
             "publishedYear": 1956,
             "isAvailable": true
@@ -40,7 +40,7 @@
             "id": 4,
             "isbn": "9783257221257",
             "title": "Die Physiker",
-            "author": "Friedrich D\u00c3\u00bcrrenmatt",
+            "author": "Friedrich Dürrenmatt",
             "publisher": "Diogenes",
             "publishedYear": 1961,
             "isAvailable": false
