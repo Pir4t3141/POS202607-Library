@@ -28,7 +28,7 @@ class BaseLoan(BaseModel):
     borrowed_at: str = Field(serialization_alias='borrowedAt', alias='borrowedAt')
     due_date: str = Field(serialization_alias='dueDate', alias='dueDate')
     returned_at: str | None = Field(serialization_alias='returnedAt', alias='returnedAt')
-    status: StatusEnum = Field(...)
+    status: StatusEnum = Field(default=StatusEnum.ACTIVE)
 
     @field_validator('borrowed_at')
     @classmethod
@@ -92,12 +92,22 @@ class LoanAPI(BaseAPI):
     def get_loans(self):
         loans = [LoanResponse.model_validate(loan, by_alias=True) for loan in json_helper.get_all_loans()]
         return loans
-    @router.post("/")
+    @router.post("/", status_code=status.HTTP_201_CREATED)
     def create_loan(self, loan:LoanCreate):
         loan_dict = loan.model_dump(by_alias=True)
         loan_dict = {"id": json_helper.get_id_for_next_loan(), **loan_dict}
-        raise json_helper.add_loan(loan_dict)
+
+        book = json_helper.get_book_by_id(loan.book_id)
+
+        if not book["isAvailable"]:
+            raise HTTPException(status_code=409, detail="Book already borrowed")
+
+        loan = json_helper.add_loan(loan_dict)
+
+        return loan
 
     @router.patch("/{id}")
     def return_loan(self, id:int):
-        raise json_helper.return_book(id)
+        loan = json_helper.return_book(id)
+
+        return loan

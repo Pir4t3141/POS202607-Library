@@ -17,8 +17,8 @@ class BookCreate(BaseModel):
     isbn:str = Field(...)
     title:str = Field(...)
     author:str = Field(...)
-    publisher:str = Field(...)
-    published_year:int = Field(serialization_alias='publishedYear', alias='publishedYear')
+    publisher:str | None = Field(default=None)
+    published_year:int | None = Field(default=None, serialization_alias='publishedYear', alias='publishedYear')
     is_available:bool = Field(default=True, serialization_alias='isAvailable', alias='isAvailable', )
 
     @field_validator('isbn')
@@ -41,15 +41,14 @@ class ItemAPI(BaseAPI):
         if isbn is not None:
             books = [book for book in books if isbn in book.isbn]
 
-        elif title is not None:
+        if title is not None:
             books = [book for book in books if title.lower() in book.title.lower()]
 
-        elif author is not None:
+        if author is not None:
             books = [book for book in books if author.lower() in book.author.lower()]
 
-        elif q is not None:
+        if q is not None:
             q = q.lower()
-            print(q)
             books = [book for book in books if q in book.isbn or q in book.title.lower() or q in book.author.lower()]
 
         return books
@@ -62,12 +61,14 @@ class ItemAPI(BaseAPI):
         else:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Book not found")
 
-    @router.post("/")
+    @router.post("/", response_model=BookResponse, status_code=status.HTTP_201_CREATED)
     def create_book(self, book:BookCreate):
         book_dict = book.model_dump(by_alias=True)
         book_dict = {"id": json_helper.get_id_for_next_book(), **book_dict}
-        raise json_helper.add_book(book_dict)
 
-    @router.delete("/{id}")
+        response = json_helper.add_book(book_dict)
+
+        return response
+    @router.delete("/{id}", status_code=status.HTTP_204_NO_CONTENT)
     def delete_book(self, id:int):
-        raise json_helper.delete_book(id)
+        json_helper.delete_book(id)
